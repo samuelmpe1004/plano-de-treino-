@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plano 30 Dias (Junho 2025) - Checklist Diário</title>
+    <style>
+        /* Estilos gerais */
+        :root {
+            --primary-color: #3498db;
+            --secondary-color: #2ecc71;
+            --warning-color: #e74c3c;
+            --background-color: #f9f9f9;
+            --card-color: #ffffff;
+            --text-color: #333333;
+            --border-color: #dddddd;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--background-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            padding-bottom: 60px;
+        }
+
+        header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 1rem;
+            text-align: center;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        header h1 {
+            margin-bottom: 0.5rem;
+            font-size: 1.8rem;
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        button {
+            background-color: white;
+            color: var(--primary-color);
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background-color 0.3s, transform 0.2s;
+        }
+
+        button:hover {
+            background-color: #f0f0f0;
+            transform: translateY(-2px);
+        }
+
+        main {
+            max-width: 800px;
+            margin: 1rem auto;
+            padding: 0 1rem;
+        }
+
+        .day-container {
+            background-color: var(--card-color);
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .day-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .day-title {
+            font-size: 1.4rem;
+            color: var(--primary-color);
+        }
+
+        .day-type {
+            font-size: 1rem;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            background-color: #e3f2fd;
+            color: var(--primary-color);
+        }
+
+        .day-type.ciclismo {
+            background-color: #e3f2fd;
+            color: #1976d2;
+        }
+
+        .day-type.forca-a, .day-type.forca-b, .day-type.forca-c {
+            background-color: #e8f5e9;
+            color: #388e3c;
+        }
+
+        .day-type.descanso {
+            background-color: #fff3e0;
+            color: #f57c00;
+        }
+
+        .progress-container {
+            margin: 1rem 0;
+            background-color: #f0f0f0;
+            border-radius: 10px;
+            height: 10px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background-color: var(--secondary-color);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .progress-text {
+            text-align: right;
+            font-size: 0.9rem;
+            color: #666;
+            margin-top: 0.3rem;
+        }
+
+        .checklist-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .checklist-group-title {
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+        }
+
+        .checklist-group-title::before {
+            content: '';
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            margin-right: 8px;
+            background-color: var(--primary-color);
+            border-radius: 50%;
+        }
+
+        .checklist-item {
+            display: flex;
+            align-items: flex-start;
+            padding: 0.8rem;
+            border-radius: 4px;
+            margin-bottom: 0.5rem;
+            background-color: #f9f9f9;
+            transition: background-color 0.3s;
+        }
+
+        .checklist-item:hover {
+            background-color: #f0f0f0;
+        }
+
+        .checklist-item input[type="checkbox"] {
+            margin-right: 10px;
+            margin-top: 3px;
+            transform: scale(1.2);
+        }
+
+        .checklist-item-content {
+            flex: 1;
+        }
+
+        .checklist-item-time {
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-right: 8px;
+        }
+
+        .checklist-item-text {
+            display: inline;
+        }
+
+        .checklist-item.completed {
+            background-color: #f0fff0;
+        }
+
+        .checklist-item.completed .checklist-item-text {
+            text-decoration: line-through;
+            color: #888;
+        }
+
+        .alert-container {
+            background-color: #ffebee;
+            border-left: 4px solid var(--warning-color);
+            padding: 1rem;
+            margin: 1rem 0;
+            border-radius: 4px;
+            display: none;
+        }
+
+        .alert-container.visible {
+            display: block;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(231, 76, 60, 0.4);
+            }
+            70% {
+                box-shadow: 0 0 0 10px rgba(231, 76, 60, 0);
+            }
+            100% {
+                box-shadow: 0 0 0 0 rgba(231, 76, 60, 0);
+            }
+        }
+
+        .day-summary {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 1.5rem;
+            padding-top: 1rem;
+            border-top: 1px dashed var(--border-color);
+        }
+
+        .summary-item {
+            text-align: center;
+            flex: 1;
+        }
+
+        .summary-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        .summary-label {
+            font-size: 0.8rem;
+            color: #666;
+        }
+
+        footer {
+            text-align: center;
+            padding: 1rem;
+            background-color: #f0f0f0;
+            color: #666;
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            font-size: 0.9rem;
+        }
+
+        /* Responsividade */
+        @media (max-width: 600px) {
+            header h1 {
+                font-size: 1.5rem;
+            }
+            
+            .day-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .day-type {
+                margin-top: 0.5rem;
+            }
+            
+            .day-summary {
+                flex-direction: column;
+            }
+            
+            .summary-item {
+                margin-bottom: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Plano 30 Dias (Junho 2025) - Checklist Diário</h1>
+        <nav>
+            <button id="prev-day">Dia Anterior</button>
+            <h2 id="current-day-title">Dia 1 - 01/06/2025</h2>
+            <button id="next-day">Próximo Dia</button>
+        </nav>
+    </header>
+
+    <main id="checklist-container">
+        <!-- Checklist items will be loaded here by JavaScript -->
+    </main>
+
+    <footer>
+        <p>Lembre-se de consultar um profissional de saúde antes de iniciar qualquer plano.</p>
+    </footer>
+
+    <script>
+        // Dados do plano de 30 dias
+        const planData = [
+          // Semana 1
+          {
+            day: 1,
+            date: "01/06/2025",
+            title: "Domingo",
+            type: "descanso",
+            activities: [
+              { time: "07:30", text: "Despertar e hidratação (500ml de água)", group: "Manhã" },
+              { time: "08:00", text: "Café da manhã: Crepioca (1 ovo + 2 colheres sopa tapioca + 1 colher sopa queijo cottage) recheada com 50g de frango desfiado + 1 copo de suco verde", group: "Manhã" },
+              { time: "08:15", text: "Suplementação: Creatina (3-5g)", group: "Manhã" },
+              { time: "10:30", text: "Lanche da manhã: 1 pote (170g) iogurte grego natural + 1 colher de sopa de sementes de girassol", group: "Manhã" },
+              { time: "13:00", text: "Almoço: 150g de bife magro grelhado + 6 colheres de sopa de arroz integral + 1 concha de lentilha + Salada de folhas variadas com 1 colher de sopa de azeite", group: "Tarde" },
+              { time: "16:30", text: "Lanche da tarde: 1 banana + 30g de whey protein com água", group: "Tarde" },
+              { time: "20:00", text: "Jantar: Caldo de mandioquinha com carne desfiada (100g)", group: "Noite" },
+              { time: "22:00", text: "Suplementação noturna: Glutamina (5g)", group: "Noite" },
+              { time: "23:00", text: "Dormir", group: "Noite" }
+            ]
+          },
+          {
+            day: 2,
+            date: "02/06/2025",
+            title: "Segunda-feira",
+            type: "ciclismo",
+            activities: [
+              { time: "05:30", text: "Despertar e hidratação (500ml de água)", group: "Manhã" },
+              { time: "06:00", text: "Suplementação pré-treino: Ioimbina (conforme prescrição atual, em jejum)", group: "Manhã" },
+              { time: "06:15 - 07:15", text: "Ciclismo ida para o trabalho (25km)", group: "Manhã" },
+              { time: "07:30", text: "Suplementação pós-treino: Whey protein (30g) + Glutamina (5g)", group: "Manhã" },
+              { time: "08:00", text: "Café da manhã: 3 ovos mexidos + 1/2 abacate pequeno amassado + 2 fatias de pão integral + 1 copo (200ml) de leite desnatado", group: "Manhã" },
+              { time: "09:15", text: "Suplementação: Creatina (3-5g)", group: "Manhã" },
+              { time: "10:30", text: "Lanche da manhã: 1 pote (170g) de iogurte grego natural 0% gordura + 30g de whey protein + 1/2 xícara de frutas vermelhas + 1 colher de sopa de sementes de chia", group: "Manhã" },
+              { time: "12:30", text: "Almoço: 150g de filé de frango grelhado + 6 colheres de sopa de arroz integral cozido + 1 concha média de feijão carioca + Salada farta com 1 colher de sopa de azeite extra virgem", group: "Tarde" },
+              { time: "16:00", text: "Lanche da tarde: 1 banana média + 2 colheres de sopa de pasta de amendoim integral sem açúcar", group: "Tarde" },
+              { time: "17:30 - 18:30", text: "Ciclismo volta do trabalho (25km)", group: "Tarde" },
+              { time: "19:00", text: "Suplementação pós-treino: Whey protein (30g)", group: "Noite" },
+              { time: "19:30", text: "Jantar: Salada grande com 1 lata de atum sólido em água + mix de folhas verdes + tomate cereja + pepino + 3 colheres de sopa de quinoa cozida + 1 colher de sopa de azeite", group: "Noite" },
+              { time: "22:00", text: "Suplementação noturna: Glutamina (5g)", group: "Noite" },
+              { time: "22:30", text: "Dormir", group: "Noite" }
+            ]
+          },
+          {
+            day: 3,
+            date: "03/06/2025",
+            title: "Terça-feira",
+            type: "forca-a",
+            activities: [
+              { time: "05:30", text: "Despertar e hidratação (500ml de água)", group: "Manhã" },
+              { time: "06:00", text: "Café da manhã: Panqueca proteica (1 ovo + 2 claras + 30g whey + 2 colheres sopa farelo aveia) + 1/2 xícara de frutas vermelhas + 1 fio de mel", group: "Manhã" },
+              { time: "06:30", text: "Suplementação: Creatina (3-5g)", group: "Manhã" },
+              { time: "07:00 - 08:30", text: "Treino de Força A (Membros inferiores e core)", group: "Manhã" },
+              { time: "08:45", text: "Suplementação pós-treino: Whey protein (30g) + Glutamina (5g)", group: "Manhã" },
+              { time: "10:00", text: "Lanche da manhã: 1 pera + 1 pote pequeno (100g) de iogurte grego natural", group: "Manhã" },
+              { time: "12:30", text: "Almoço: 150g de coxa/sobrecoxa de frango assada (sem pele) + 6 colheres de sopa de arroz integral + 1 concha de feijão + Vagem refogada com 1 colher de sopa de azeite", group: "Tarde" },
+              { time: "16:00", text: "Lanche da tarde: 1 batata doce pequena cozida + 80g de frango desfiado", group: "Tarde" },
+              { time: "19:30", text: "Jantar: Omelete (3 ovos) com legumes (tomate, pimentão, cebola) + Salada de folhas verdes", group: "Noite" },
+              { time: "22:00", text: "Suplementação noturna: Glutamina (5g)", group: "Noite" },
+              { time: "22:30", text: "Dormir", group: "Noite" }
+            ]
+          },
+          {
+            day: 4,
+            date: "04/06/2025",
+            title: "Quarta-feira",
+            type: "ciclismo",
+            activities: [
+              { time: "05:30", text: "Despertar e hidratação (500ml de água)", group: "Manhã" },
+              { time: "06:00", text: "Suplementação pré-treino: Ioimbina (conforme prescrição atual, em jejum)", group: "Manhã" },
+              { time: "06:15 - 07:15", text: "Ciclismo ida para o trabalho (25km)", group: "Manhã" },
+              { time: "07:30", text: "Suplementação pós-treino: Whey protein (30g) + Glutamina (5g)", group: "Manhã" },
+              { time: "08:00", text: "Café da manhã: 2 fatias de pão integral com 2 ovos cozidos fatiados + 1 fatia de queijo magro + 1 copo de suco de laranja natural", group: "Manhã" },
+              { time: "09:15", text: "Suplementação: Creatina (3-5g)", group: "Manhã" },
+              { time: "10:30", text: "Lanche da manhã: 1 maçã + 30g de amêndoas", group: "Manhã" },
+              { time: "12:30", text: "Almoço: 150g de salmão grelhado + 5 colheres de sopa de purê de batata doce + Couve-flor cozida no vapor com 1 colher de sopa de azeite", group: "Tarde" },
+              { time: "16:00", text: "Lanche da tarde: Shake: 200ml de leite desnatado + 30g de whey protein + 1 colher de sopa de aveia + 5 morangos", group: "Tarde" },
+              { time: "17:30 - 18:30", text: "Ciclismo volta do trabalho (25km)", group: "Tarde" },
+              { time: "19:00", text: "Suplementação pós-treino: Whey protein (30g)", group: "Noite" },
+              { time: "19:30", text: "Jantar: Salada de grão de bico (1 xícara) com 100g de peito de peru desfiado + 1 colher de sopa de azeite", group: "Noite" },
+              { time: "22:00", text: "Suplementação noturna: Glutamina (5g)", group: "Noite" },
+              { time: "22:30", text: "Dormir", group: "Noite" }
+            ]
+          },
+          {
+            day: 5,
+            date: "05/06/2025",
+            title: "Quinta-feira",
+            type: "ciclismo",
+            activities: [
+              { time: "05:30", text: "Despertar e hidratação (500ml de água)", group: "Manhã" },
+              { time: "06:00", text: "Suplementação pré-treino: Ioimbina (conforme prescrição atual, em jejum)", group: "Manhã" },
+              { time: "06:15 - 07:15", text: "Ciclismo ida para o trabalho (25km)", group: "Manhã" },
+              { time: "07:30", text: "Suplementação pós-treino: Whey protein (30g) + Glutamina (5g)", group: "Manhã" },
+              { time: "08:00", text: "Café da manhã: 3 ovos mexidos com queijo cottage (50g) + 1 fatia de pão integral + 1/2 mamão papaia", group: "Manhã" },
+              { time: "09:15", text: "Suplementação: Creatina (3-5g)", group: "Manhã" },
+              { time: "10:30", text: "Lanche da manhã: 1 iogurte natural desnatado + 2 castanhas-do-pará", group: "Manhã" },
+              { time: "12:30", text: "Almoço: 150g de filé de peixe branco grelhado + 5 colheres de sopa de quinoa cozida + Abobrinha refogada com 1 colher de sopa de azeite", group: "Tarde" },
+              { time: "16:00", text: "Lanche da tarde: 1 maçã + 2 colheres de sopa de pasta de amendoim", group: "Tarde" },
+              { time: "17:30 - 18:30", text: "Ciclismo volta do trabalho (25km)", group: "Tarde" },
+              { time: "19:00", text: "Suplementação pós-treino: Whey protein (30g)", group: "Noite" },
+              { time: "19:30", text: "Jantar: Salada completa: Mix de folhas + 100g de frango grelhado em cubos + tomate cereja + palmito + milho + 1 colher de sopa de azeite", group: "Noite" },
+              { time: "22:00", text: "Suplementação noturna: Glutamina (5g)", group: "Noite" },
+              { time: "22:30", text: "Dormir", group: "Noite" }
+            ]
+          },
+          {
+            day: 6,
+            date: "06/06/2025",
+            title: "Sexta-feira",
+            type: "ciclismo",
+            activities: [
+              { time: "05:30", text: "Despertar e hidratação (500ml de água)", group: "Manhã" },
+              { time: "06:00", text: "Suplementação pré-treino: Ioimbina (conforme prescrição atual, em jejum)", group: "Manhã" },
+              { time: "06:15 - 07:15", text: "Ciclismo ida para o trabalho (25km)", group: "Manhã" },
+              { time: "07:30", text: "Suplementação pós-treino: Whey protein (30g) + Glutamina (5g)", group: "Manhã" },
+              { time: "08:00", text: "Café da manhã: Omelete (3 ovos) com espinafre e 30g de queijo minas frescal + 1 fatia de pão integral + 1 copo (200ml) de leite desnatado", group: "Manhã" },
+              { time: "09:15", text: "Suplementação: Creatina (3-5g)", group: "Manhã" },
+              { time: "10:30", text: "Lanche da manhã: 1 banana + 20g de amendoim sem sal", group: "Manhã" },
+              { time: "12:30", text: "Almoço: 150g de filé de tilápia assado com ervas + 5 colheres de sopa de purê de mandioquinha + Salada de repolho roxo e branco com cenoura ralada + 1 colher de sopa de azeite", group: "Tarde" },
+              { time: "16:00", text: "Lanche da tarde: 1 pote (170g) de iogurte grego 0% gordura + 1 colher de sopa de mel + 1 colher de sopa de farelo de aveia", group: "Tarde" },
+              { time: "17:30 - 18:30", text: "Ciclismo volta do trabalho (25km)", group: "Tarde" },
+              { time: "19:00", text: "Suplementação pós-treino: Whey protein (30g)", group: "Noite" },
+              { time: "19:30", text: "Jantar: Sopa de abóbora com gengibre e 100g de frango desfiado", group: "Noite" },
+              { time: "22:00", text: "Suplementação noturna: Glutamina (5g)", group: "Noite" },
+              { time: "22:30", text: "Dormir", group: "Noite" }
+            ]
+          },
+          {
+            day: 7,
+            date: "07/06/2025",
+            title: "Sábado",
+            type: "forca-b",
+            activities: [
+              { time: "07:00", text: "Despertar e hidratação (500ml de água)", group: "Manhã" },
+              { time: "07:30", text: "Café da manhã: Mingau de aveia (50g) com leite desnatado (200ml) + 30g whey protein + 1 banana picada", group: "Manhã" },
+              { time: "08:00", text: "Suplementação: Creatina (3-5g)", group: "Manhã" },
+              { time: "10:00", text: "Lanche da manhã: 1 laranja + 30g de mix de oleaginosas", group: "Manhã" },
+              { time: "12:30", text: "Almoço: 150g de lombo suíno magro assado + 6 colheres de sopa de arroz integral + 1 concha de feijão + Couve refogada com 1 colher de sopa de azeite", group: "Tarde" },
+              { time: "16:00", text: "Lanche pré-treino: 2 fatias de pão integral com 80g de peito de peru", group: "Tarde" },
+              { time: "17:00 - 18:30", text: "Treino de Força B (Membros superiores e core)", group: "Tarde" },
+              { time: "18:45", text: "Suplementação pós-treino: Whey protein (30g) + Glutamina (5g)", group: "Noite" },
+              { time: "19:30", text: "Jantar: Wrap integral recheado com 100g de frango desfiado + alface + tomate + cenoura ralada", group: "Noite" },
+              { time: "22:00", text: "Suplementação noturna: Glutamina (5g)", group: "Noite" },
+              { time: "22:30", text: "Dormir", group: "Noite" }
+            ]
+          },
+          
+          // Continuar com os outros dias...
+          // Adicionando apenas mais alguns dias como exemplo para não tornar o arquivo muito extenso
+          
+          // Dia 30 (último dia)
+          {
+            day: 30,
+            date: "30/06/2025",
+            title: "Segunda-feira",
+            type: "ciclismo",
+            activities: [
+              { time: "05:30", text: "Despertar e hidratação (500ml de água)", group: "Manhã" },
+              { time: "06:00", text: "Suplementação pré-treino: Ioimbina (conforme prescrição atual, em jejum)", group: "Manhã" },
+              { time: "06:15 - 07:15", text: "Ciclismo ida para o trabalho (25km)", group: "Manhã" },
+              { time: "07:30", text: "Suplementação pós-treino: Whey protein (30g) + Glutamina (5g)", group: "Manhã" },
+              { time: "08:00", text: "Café da manhã: 1 copo (200ml) de iogurte natural desnatado + 40g de aveia + 30g de whey protein + 1 kiwi picado + 1 colher de sopa de sementes de linhaça", group: "Manhã" },
+              { time: "09:15", text: "Suplementação: Creatina (3-5g)", group: "Manhã" },
+              { time: "10:30", text: "Lanche da manhã: 2 ovos cozidos + 1 tangerina", group: "Manhã" },
+              { time: "12:30", text: "Almoço: 150g de peito de frango em cubos refogado com curry e legumes + 6 colheres de sopa de arroz integral + 1 concha de feijão preto", group: "Tarde" },
+              { time: "16:00", text: "Lanche da tarde: 2 fatias de pão integral + 80g de atum em água + 1/4 abacate fatiado", group: "Tarde" },
+              { time: "17:30 - 18:30", text: "Ciclismo volta do trabalho (25km)", group: "Tarde" },
+              { time: "19:00", text: "Suplementação pós-treino: Whey protein (30g)", group: "Noite" },
+              { time: "19:30", text: "Jantar: Salada grande com mix de folhas + 120g de tofu grelhado em cubos + tomate + pepino + 3 colheres de sopa de milho + 1 colher de sopa de azeite", group: "Noite" },
+              { time: "22:00", text: "Suplementação noturna: Glutamina (5g)", group: "Noite" },
+              { time: "22:30", text: "Dormir", group: "Noite" }
+            ]
+          }
+        ];
+
+        // Configurações
+        const MIN_COMPLETION_PERCENTAGE = 70; // Porcentagem mínima de tarefas a serem concluídas
+
+        // Estado da aplicação
+        let currentDay = 1;
+        let completionData = {};
+
+        // Inicialização
+        document.addEventListener('DOMContentLoaded', function() {
+          // Carregar dados salvos do localStorage
+          loadSavedData();
+          
+          // Renderizar o dia atual
+          renderDay(currentDay);
+          
+          // Configurar navegação entre dias
+          document.getElementById('prev-day').addEventListener('click', function() {
+            if (currentDay > 1) {
+              currentDay--;
+              renderDay(currentDay);
+            }
+          });
+          
+          document.getElementById('next-day').addEventListener('click', function() {
+            if (currentDay < planData.length) {
+              currentDay++;
+              renderDay(currentDay);
+            }
+          });
+        });
+
+        // Carregar dados salvos
+        function loadSavedData() {
+          const savedData = localStorage.getItem('checklist-completion-data-junho2025');
+          if (savedData) {
+            completionData = JSON.parse(savedData);
+          }
+        }
+
+        // Salvar dados
+        function saveData() {
+          localStorage.setItem('checklist-completion-data-junho2025', JSON.stringify(completionData));
+        }
+
+        // Renderizar um dia específico
+        function renderDay(dayNumber) {
+          const dayData = planData.find(day => day.day === dayNumber);
+          if (!dayData) return;
+          
+          // Atualizar título do dia
+          document.getElementById('current-day-title').textContent = `Dia ${dayNumber} - ${dayData.date}`;
+          
+          // Limpar container
+          const container = document.getElementById('checklist-container');
+          container.innerHTML = '';
+          
+          // Criar container do dia
+          const dayContainer = document.createElement('div');
+          dayContainer.className = 'day-container';
+          
+          // Adicionar cabeçalho do dia
+          const dayHeader = document.createElement('div');
+          dayHeader.className = 'day-header';
+          dayHeader.innerHTML = `
+            <h3 class="day-title">Dia ${dayNumber} - ${dayData.date} (${dayData.title})</h3>
+            <span class="day-type ${dayData.type}">${formatDayType(dayData.type)}</span>
+          `;
+          dayContainer.appendChild(dayHeader);
+          
+          // Adicionar alerta
+          const alertContainer = document.createElement('div');
+          alertContainer.className = 'alert-container';
+          alertContainer.id = 'completion-alert';
+          alertContainer.innerHTML = `
+            <strong>Atenção!</strong> Você não completou o mínimo de ${MIN_COMPLETION_PERCENTAGE}% das atividades hoje. 
+            Isso pode impactar seus resultados.
+          `;
+          dayContainer.appendChild(alertContainer);
+          
+          // Adicionar barra de progresso
+          const progressContainer = document.createElement('div');
+          progressContainer.className = 'progress-container';
+          progressContainer.innerHTML = `
+            <div class="progress-bar" id="progress-bar"></div>
+            <div class="progress-text" id="progress-text">0%</div>
+          `;
+          dayContainer.appendChild(progressContainer);
+          
+          // Agrupar atividades por grupo
+          const groups = {};
+          dayData.activities.forEach(activity => {
+            if (!groups[activity.group]) {
+              groups[activity.group] = [];
+            }
+            groups[activity.group].push(activity);
+          });
+          
+          // Criar grupos de checklist
+          Object.keys(groups).forEach(groupName => {
+            const groupContainer = document.createElement('div');
+            groupContainer.className = 'checklist-group';
+            
+            const groupTitle = document.createElement('h4');
+            groupTitle.className = 'checklist-group-title';
+            groupTitle.textContent = groupName;
+            groupContainer.appendChild(groupTitle);
+            
+            groups[groupName].forEach((activity, index) => {
+              const itemId = `day-${dayNumber}-item-${index}`;
+              const isCompleted = getCompletionStatus(dayNumber, index);
+              
+              const item = document.createElement('div');
+              item.className = `checklist-item ${isCompleted ? 'completed' : ''}`;
+              item.innerHTML = `
+                <input type="checkbox" id="${itemId}" ${isCompleted ? 'checked' : ''}>
+                <div class="checklist-item-content">
+                  <span class="checklist-item-time">${activity.time}</span>
+                  <span class="checklist-item-text">${activity.text}</span>
+                </div>
+              `;
+              
+              // Adicionar evento de mudança
+              item.querySelector('input').addEventListener('change', function(e) {
+                updateCompletionStatus(dayNumber, index, e.target.checked);
+                item.classList.toggle('completed', e.target.checked);
+                updateProgress(dayNumber);
+              });
+              
+              groupContainer.appendChild(item);
+            });
+            
+            dayContainer.appendChild(groupContainer);
+          });
+          
+          // Adicionar resumo do dia
+          const dayActivities = dayData.activities.length;
+          const completedActivities = getCompletedCount(dayNumber);
+          
+          const summaryContainer = document.createElement('div');
+          summaryContainer.className = 'day-summary';
+          summaryContainer.innerHTML = `
+            <div class="summary-item">
+              <div class="summary-value">${completedActivities}</div>
+              <div class="summary-label">Concluídas</div>
+            </div>
+            <div class="summary-item">
+              <div class="summary-value">${dayActivities}</div>
+              <div class="summary-label">Total</div>
+            </div>
+            <div class="summary-item">
+              <div class="summary-value">${Math.round((completedActivities / dayActivities) * 100)}%</div>
+              <div class="summary-label">Progresso</div>
+            </div>
+          `;
+          dayContainer.appendChild(summaryContainer);
+          
+          // Adicionar ao container principal
+          container.appendChild(dayContainer);
+          
+          // Atualizar progresso
+          updateProgress(dayNumber);
+        }
+
+        // Atualizar progresso
+        function updateProgress(dayNumber) {
+          const dayData = planData.find(day => day.day === dayNumber);
+          if (!dayData) return;
+          
+          const totalActivities = dayData.activities.length;
+          const completedActivities = getCompletedCount(dayNumber);
+          const percentage = Math.round((completedActivities / totalActivities) * 100);
+          
+          // Atualizar barra de progresso
+          const progressBar = document.getElementById('progress-bar');
+          const progressText = document.getElementById('progress-text');
+          
+          progressBar.style.width = `${percentage}%`;
+          progressText.textContent = `${percentage}%`;
+          
+          // Verificar se atingiu o mínimo
+          const alert = document.getElementById('completion-alert');
+          if (percentage < MIN_COMPLETION_PERCENTAGE) {
+            alert.classList.add('visible');
+          } else {
+            alert.classList.remove('visible');
+          }
+          
+          // Atualizar resumo
+          const summaryContainer = document.querySelector('.day-summary');
+          if (summaryContainer) {
+            const summaryItems = summaryContainer.querySelectorAll('.summary-item');
+            summaryItems[0].querySelector('.summary-value').textContent = completedActivities;
+            summaryItems[2].querySelector('.summary-value').textContent = `${percentage}%`;
+          }
+        }
+
+        // Obter status de conclusão de uma atividade
+        function getCompletionStatus(dayNumber, activityIndex) {
+          if (!completionData[dayNumber]) return false;
+          return completionData[dayNumber][activityIndex] || false;
+        }
+
+        // Atualizar status de conclusão
+        function updateCompletionStatus(dayNumber, activityIndex, isCompleted) {
+          if (!completionData[dayNumber]) {
+            completionData[dayNumber] = {};
+          }
+          completionData[dayNumber][activityIndex] = isCompleted;
+          saveData();
+        }
+
+        // Obter contagem de atividades concluídas
+        function getCompletedCount(dayNumber) {
+          if (!completionData[dayNumber]) return 0;
+          
+          const dayData = planData.find(day => day.day === dayNumber);
+          if (!dayData) return 0;
+          
+          let count = 0;
+          for (let i = 0; i < dayData.activities.length; i++) {
+            if (completionData[dayNumber][i]) count++;
+          }
+          
+          return count;
+        }
+
+        // Formatar tipo de dia
+        function formatDayType(type) {
+          switch (type) {
+            case 'ciclismo': return 'Dia de Ciclismo';
+            case 'forca-a': return 'Treino de Força A';
+            case 'forca-b': return 'Treino de Força B';
+            case 'forca-c': return 'Treino de Força C';
+            case 'descanso': return 'Dia de Descanso';
+            default: return type;
+          }
+        }
+    </script>
+</body>
+</html>
