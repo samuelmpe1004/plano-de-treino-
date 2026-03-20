@@ -269,6 +269,53 @@
             font-size: 0.9rem;
         }
 
+        /* Sugestão do Dia */
+        .suggestion-card {
+            background: linear-gradient(135deg, #1a73e8, #0d47a1);
+            color: white;
+            border-radius: 10px;
+            padding: 1.2rem 1.5rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 4px 15px rgba(26, 115, 232, 0.3);
+        }
+
+        .suggestion-card h3 {
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            opacity: 0.85;
+            margin-bottom: 0.5rem;
+        }
+
+        .suggestion-next-activity {
+            font-size: 1.15rem;
+            font-weight: bold;
+            margin-bottom: 0.6rem;
+        }
+
+        .suggestion-next-time {
+            display: inline-block;
+            background: rgba(255,255,255,0.2);
+            padding: 0.2rem 0.6rem;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            margin-right: 0.5rem;
+        }
+
+        .suggestion-tip {
+            margin-top: 0.8rem;
+            padding-top: 0.8rem;
+            border-top: 1px solid rgba(255,255,255,0.25);
+            font-size: 0.9rem;
+            opacity: 0.9;
+            font-style: italic;
+        }
+
+        .suggestion-all-done {
+            font-size: 1.1rem;
+            font-weight: bold;
+        }
+
         /* Responsividade */
         @media (max-width: 600px) {
             header h1 {
@@ -556,7 +603,10 @@
             <span class="day-type ${dayData.type}">${formatDayType(dayData.type)}</span>
           `;
           dayContainer.appendChild(dayHeader);
-          
+
+          // Adicionar card de sugestão
+          dayContainer.appendChild(renderSuggestionCard(dayData, dayNumber));
+
           // Adicionar alerta
           const alertContainer = document.createElement('div');
           alertContainer.className = 'alert-container';
@@ -614,6 +664,9 @@
                 updateCompletionStatus(dayNumber, index, e.target.checked);
                 item.classList.toggle('completed', e.target.checked);
                 updateProgress(dayNumber);
+                // Atualizar sugestão ao marcar/desmarcar
+                const oldCard = document.getElementById('suggestion-card');
+                if (oldCard) oldCard.replaceWith(renderSuggestionCard(dayData, dayNumber));
               });
               
               groupContainer.appendChild(item);
@@ -712,6 +765,106 @@
           }
           
           return count;
+        }
+
+        // Gerar sugestão do dia
+        function generateSuggestion(dayData, dayNumber) {
+          const now = new Date();
+          const currentMinutes = now.getHours() * 60 + now.getMinutes();
+
+          // Converter horário "HH:MM" ou "HH:MM - HH:MM" para minutos
+          function timeToMinutes(timeStr) {
+            const start = timeStr.split(' - ')[0].trim();
+            const [h, m] = start.split(':').map(Number);
+            if (isNaN(h) || isNaN(m)) return -1;
+            return h * 60 + m;
+          }
+
+          // Tips por tipo de dia
+          const tips = {
+            'ciclismo': [
+              'Verifique o seu equipamento antes de pedalar. Capacete, luzes e pneus em dia!',
+              'Hidrate-se bem: beba água antes, durante e após o ciclismo.',
+              'Pedalar no trabalho é treino E transporte — dupla vitória!',
+              'Mantenha cadência constante e aproveite o trajeto com foco.'
+            ],
+            'forca-a': [
+              'Hoje é dia de membros inferiores. Aquecimento é essencial para proteger os joelhos!',
+              'Execute cada repetição com controle. Qualidade > Quantidade.',
+              'Não se esqueça do core: ele suporta cada movimento de força.',
+              'Descanse entre 60-90s nas séries para máxima recuperação muscular.'
+            ],
+            'forca-b': [
+              'Hoje é dia de membros superiores. Foco na postura durante os movimentos!',
+              'Ative a escápula antes de puxar ou empurrar — protege o ombro.',
+              'Core engajado em todos os exercícios, mesmo os de braço.',
+              'Respire: expire no esforço, inspire na fase negativa.'
+            ],
+            'descanso': [
+              'Descanso também é treino. O músculo cresce na recuperação!',
+              'Aproveite para fazer alongamento ou mobilidade articular.',
+              'Hidrate-se bem e priorize uma boa noite de sono.',
+              'Hoje é dia de recarregar as energias para a semana que vem.'
+            ]
+          };
+
+          const dayTips = tips[dayData.type] || tips['descanso'];
+          const tip = dayTips[dayNumber % dayTips.length];
+
+          // Encontrar próxima atividade pendente
+          let nextActivity = null;
+          let nextActivityIndex = -1;
+
+          // Primeiro: atividade cujo horário ainda não passou e está pendente
+          for (let i = 0; i < dayData.activities.length; i++) {
+            const act = dayData.activities[i];
+            const actMinutes = timeToMinutes(act.time);
+            const isPending = !getCompletionStatus(dayNumber, i);
+            if (isPending && actMinutes >= currentMinutes) {
+              nextActivity = act;
+              nextActivityIndex = i;
+              break;
+            }
+          }
+
+          // Se não encontrou por horário, pega a primeira pendente do dia
+          if (!nextActivity) {
+            for (let i = 0; i < dayData.activities.length; i++) {
+              if (!getCompletionStatus(dayNumber, i)) {
+                nextActivity = dayData.activities[i];
+                nextActivityIndex = i;
+                break;
+              }
+            }
+          }
+
+          return { nextActivity, tip };
+        }
+
+        // Renderizar card de sugestão
+        function renderSuggestionCard(dayData, dayNumber) {
+          const { nextActivity, tip } = generateSuggestion(dayData, dayNumber);
+          const card = document.createElement('div');
+          card.className = 'suggestion-card';
+          card.id = 'suggestion-card';
+
+          if (nextActivity) {
+            card.innerHTML = `
+              <h3>💡 Sugestão para agora</h3>
+              <div class="suggestion-next-activity">
+                <span class="suggestion-next-time">${nextActivity.time}</span>${nextActivity.text}
+              </div>
+              <div class="suggestion-tip">🔥 ${tip}</div>
+            `;
+          } else {
+            card.innerHTML = `
+              <h3>💡 Sugestão do Dia</h3>
+              <div class="suggestion-all-done">🎉 Parabéns! Você completou todas as atividades de hoje!</div>
+              <div class="suggestion-tip">🔥 ${tip}</div>
+            `;
+          }
+
+          return card;
         }
 
         // Formatar tipo de dia
