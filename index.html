@@ -495,25 +495,44 @@
         let currentDay = 1;
         let completionData = {};
 
+        // Determinar o dia atual do plano com base na data de hoje
+        function getCurrentPlanDay() {
+          const today = new Date();
+          const todayStr = `${String(today.getDate()).padStart(2, '0')}/${String(today.getMonth() + 1).padStart(2, '0')}/${today.getFullYear()}`;
+          const matchingDay = planData.find(day => day.date === todayStr);
+          if (matchingDay) return matchingDay.day;
+
+          // Se a data atual não estiver no plano, restaurar o último dia acessado
+          const savedDay = localStorage.getItem('checklist-current-day');
+          if (savedDay) return parseInt(savedDay, 10);
+
+          return 1;
+        }
+
         // Inicialização
         document.addEventListener('DOMContentLoaded', function() {
           // Carregar dados salvos do localStorage
           loadSavedData();
-          
+
+          // Navegar para o dia correspondente à data de hoje (ou último dia acessado)
+          currentDay = getCurrentPlanDay();
+
           // Renderizar o dia atual
           renderDay(currentDay);
-          
+
           // Configurar navegação entre dias
           document.getElementById('prev-day').addEventListener('click', function() {
             if (currentDay > 1) {
               currentDay--;
+              saveCurrentDay();
               renderDay(currentDay);
             }
           });
-          
+
           document.getElementById('next-day').addEventListener('click', function() {
             if (currentDay < planData.length) {
               currentDay++;
+              saveCurrentDay();
               renderDay(currentDay);
             }
           });
@@ -527,9 +546,14 @@
           }
         }
 
-        // Salvar dados
+        // Salvar dados de conclusão
         function saveData() {
           localStorage.setItem('checklist-completion-data-junho2025', JSON.stringify(completionData));
+        }
+
+        // Salvar o dia atual
+        function saveCurrentDay() {
+          localStorage.setItem('checklist-current-day', currentDay);
         }
 
         // Renderizar um dia específico
@@ -576,29 +600,30 @@
           `;
           dayContainer.appendChild(progressContainer);
           
-          // Agrupar atividades por grupo
+          // Agrupar atividades por grupo (preservando índice original)
           const groups = {};
-          dayData.activities.forEach(activity => {
+          dayData.activities.forEach((activity, originalIndex) => {
             if (!groups[activity.group]) {
               groups[activity.group] = [];
             }
-            groups[activity.group].push(activity);
+            groups[activity.group].push({ ...activity, originalIndex });
           });
-          
+
           // Criar grupos de checklist
           Object.keys(groups).forEach(groupName => {
             const groupContainer = document.createElement('div');
             groupContainer.className = 'checklist-group';
-            
+
             const groupTitle = document.createElement('h4');
             groupTitle.className = 'checklist-group-title';
             groupTitle.textContent = groupName;
             groupContainer.appendChild(groupTitle);
-            
-            groups[groupName].forEach((activity, index) => {
-              const itemId = `day-${dayNumber}-item-${index}`;
-              const isCompleted = getCompletionStatus(dayNumber, index);
-              
+
+            groups[groupName].forEach((activity) => {
+              const activityIndex = activity.originalIndex;
+              const itemId = `day-${dayNumber}-item-${activityIndex}`;
+              const isCompleted = getCompletionStatus(dayNumber, activityIndex);
+
               const item = document.createElement('div');
               item.className = `checklist-item ${isCompleted ? 'completed' : ''}`;
               item.innerHTML = `
@@ -608,10 +633,10 @@
                   <span class="checklist-item-text">${activity.text}</span>
                 </div>
               `;
-              
+
               // Adicionar evento de mudança
               item.querySelector('input').addEventListener('change', function(e) {
-                updateCompletionStatus(dayNumber, index, e.target.checked);
+                updateCompletionStatus(dayNumber, activityIndex, e.target.checked);
                 item.classList.toggle('completed', e.target.checked);
                 updateProgress(dayNumber);
               });
